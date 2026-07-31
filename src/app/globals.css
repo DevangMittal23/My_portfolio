@@ -1,26 +1,403 @@
 @import "tailwindcss";
 
+/* ------------------------------------------------------------------ *
+ *  Design tokens
+ * ------------------------------------------------------------------ */
+@theme {
+  /* Base palette — dark only */
+  --color-bg: #060608;
+  --color-bg-soft: #0a0a0f;
+  --color-surface: #101014;
+  --color-surface-2: #16161d;
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-border-strong: rgba(255, 255, 255, 0.14);
+
+  --color-fg: #f4f4f6;
+  --color-fg-muted: #a1a1aa;
+  --color-fg-subtle: #6b6b76;
+
+  /* Accents */
+  --color-accent: #3b82f6; /* electric blue */
+  --color-accent-bright: #60a5fa;
+  --color-accent-glow: rgba(59, 130, 246, 0.35);
+  --color-purple: #8b5cf6; /* secondary accent */
+  --color-purple-glow: rgba(139, 92, 246, 0.3);
+
+  /* Fonts (wired via next/font in layout.tsx) */
+  --font-sans: var(--font-geist-sans), "Inter", system-ui, sans-serif;
+  --font-mono: var(--font-geist-mono), ui-monospace, monospace;
+
+  /* Radii */
+  --radius-card: 1.25rem;
+
+  /* Easing / motion */
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+/* ------------------------------------------------------------------ *
+ *  Base
+ * ------------------------------------------------------------------ */
 :root {
-  --background: #ffffff;
-  --foreground: #171717;
+  color-scheme: dark;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+* {
+  border-color: var(--color-border);
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+html {
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  scroll-behavior: smooth;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  /* The visible backdrop is handled by <SiteBackground /> so every section
+     shares one cohesive, calm surface. Body stays a flat base colour. */
+  background-color: var(--color-bg);
+  color: var(--color-fg);
+  font-family: var(--font-sans);
+  overflow-x: hidden;
+}
+
+::selection {
+  background: var(--color-accent);
+  color: #fff;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 10px;
+}
+::-webkit-scrollbar-track {
+  background: var(--color-bg);
+}
+::-webkit-scrollbar-thumb {
+  background: var(--color-surface-2);
+  border-radius: 999px;
+  border: 2px solid var(--color-bg);
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #26262f;
+}
+
+/* Focus visibility for keyboard users */
+:focus-visible {
+  outline: 2px solid var(--color-accent-bright);
+  outline-offset: 3px;
+  border-radius: 4px;
+}
+
+/* ------------------------------------------------------------------ *
+ *  Utilities
+ * ------------------------------------------------------------------ */
+@layer utilities {
+  .container-page {
+    width: 100%;
+    max-width: 78rem;
+    margin-inline: auto;
+    padding-inline: 1.5rem;
+  }
+
+  .text-gradient {
+    background: linear-gradient(120deg, #fff 20%, var(--color-accent-bright) 60%, var(--color-purple) 100%);
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  .text-gradient-subtle {
+    background: linear-gradient(120deg, #fff, var(--color-fg-muted));
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+  }
+
+  /* Glass card */
+  .glass {
+    background: linear-gradient(180deg, rgba(255, 255, 255, 0.03), rgba(255, 255, 255, 0.01));
+    backdrop-filter: blur(12px);
+    border: 1px solid var(--color-border);
+  }
+
+  .card-hover {
+    transition: transform 0.4s var(--ease-out-expo), border-color 0.4s ease, box-shadow 0.4s ease;
+  }
+  .card-hover:hover {
+    border-color: var(--color-border-strong);
+    box-shadow: 0 0 0 1px rgba(59, 130, 246, 0.12), 0 20px 60px -20px rgba(59, 130, 246, 0.25);
+  }
+
+  .glow-accent {
+    box-shadow: 0 0 40px -10px var(--color-accent-glow);
+  }
+
+  .bg-grid {
+    background-size: 44px 44px;
+    background-image:
+      linear-gradient(to right, rgba(255, 255, 255, 0.035) 1px, transparent 1px),
+      linear-gradient(to bottom, rgba(255, 255, 255, 0.035) 1px, transparent 1px);
+  }
+
+  .mask-fade-b {
+    -webkit-mask-image: linear-gradient(to bottom, #000 55%, transparent);
+    mask-image: linear-gradient(to bottom, #000 55%, transparent);
+  }
+
+  .mask-fade-x {
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 12%, #000 88%, transparent);
+  }
+
+  /* Radially confine an element (e.g. a canvas) so it fades toward edges
+     instead of filling the viewport with an even, noisy field. */
+  .radial-mask {
+    -webkit-mask-image: radial-gradient(ellipse 62% 62% at 62% 42%, #000 34%, transparent 76%);
+    mask-image: radial-gradient(ellipse 62% 62% at 62% 42%, #000 34%, transparent 76%);
+  }
+
+  /* Cursor-reactive "spotlight" text. A rich base gradient keeps the name
+     looking premium at rest, while a soft white highlight follows the cursor
+     (--mx/--my set from JS) to add life on hover. */
+  .text-spotlight {
+    background:
+      radial-gradient(
+        240px circle at var(--mx, 26%) var(--my, 45%),
+        rgba(255, 255, 255, 0.92),
+        rgba(255, 255, 255, 0) 58%
+      ),
+      linear-gradient(
+        110deg,
+        #f4f7ff 0%,
+        #c7d6ff 20%,
+        var(--color-accent-bright) 46%,
+        var(--color-purple) 72%,
+        #dcccff 100%
+      );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    -webkit-text-fill-color: transparent;
+    filter: drop-shadow(0 6px 34px rgba(76, 122, 246, 0.18));
+  }
+
+  /* -------- Premium interactions -------------------------------- */
+
+  /* Cursor spotlight: reveals a soft light on hover. Requires
+     --spot-x / --spot-y to be set from JS via useSpotlight. */
+  .spotlight {
+    position: relative;
+    isolation: isolate;
+  }
+  .spotlight::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background: radial-gradient(
+      420px circle at var(--spot-x, -100%) var(--spot-y, -100%),
+      rgba(96, 165, 250, 0.16),
+      transparent 45%
+    );
+    opacity: 0;
+    transition: opacity 0.4s ease;
+    pointer-events: none;
+    z-index: 0;
+  }
+  .spotlight:hover::before,
+  .spotlight[data-hovering="true"]::before { opacity: 1; }
+  .spotlight > * { position: relative; z-index: 1; }
+
+  /* Animated gradient conic border on hover */
+  .gradient-border {
+    position: relative;
+    isolation: isolate;
+  }
+  .gradient-border::after {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    padding: 1px;
+    border-radius: inherit;
+    background: conic-gradient(
+      from var(--angle, 0deg),
+      transparent 0deg,
+      var(--color-accent) 90deg,
+      var(--color-purple) 180deg,
+      transparent 270deg
+    );
+    -webkit-mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    mask:
+      linear-gradient(#000 0 0) content-box,
+      linear-gradient(#000 0 0);
+    -webkit-mask-composite: xor;
+    mask-composite: exclude;
+    opacity: 0;
+    transition: opacity 0.5s ease;
+    animation: spin-slow 6s linear infinite;
+    pointer-events: none;
+  }
+  .gradient-border:hover::after { opacity: 1; }
+
+  /* Shine sweep — subtle diagonal light pass on hover */
+  .shine {
+    position: relative;
+    overflow: hidden;
+  }
+  .shine::before {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      120deg,
+      transparent 30%,
+      rgba(255, 255, 255, 0.14) 50%,
+      transparent 70%
+    );
+    transform: translateX(-100%);
+    transition: transform 0.7s var(--ease-out-expo);
+    pointer-events: none;
+  }
+  .shine:hover::before { transform: translateX(100%); }
+
+  /* Subtle grain layer */
+  .grain::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    pointer-events: none;
+    opacity: 0.035;
+    mix-blend-mode: overlay;
+    background-image: url("data:image/svg+xml;utf8,<svg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/></filter><rect width='100%25' height='100%25' filter='url(%23n)'/></svg>");
+  }
+
+  /* Animated gradient text (color shift) */
+  .text-gradient-animated {
+    background: linear-gradient(
+      120deg,
+      #ffffff 0%,
+      var(--color-accent-bright) 45%,
+      var(--color-purple) 70%,
+      #ffffff 100%
+    );
+    background-size: 200% 100%;
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+    animation: text-pan 8s linear infinite;
+  }
+
+  /* Aurora blob (uses currentColor via CSS custom prop) */
+  .aurora {
+    position: absolute;
+    filter: blur(80px);
+    opacity: 0.5;
+    border-radius: 999px;
+    pointer-events: none;
+    animation: aurora-float 18s ease-in-out infinite;
+  }
+
+  /* Ring highlight (used on Skills chip hover) */
+  .chip {
+    transition: all 0.3s var(--ease-out-expo);
+  }
+  .chip:hover {
+    color: var(--color-fg);
+    border-color: rgba(96, 165, 250, 0.5);
+    background: rgba(96, 165, 250, 0.08);
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px -12px rgba(59, 130, 246, 0.5);
+  }
+}
+
+/* ------------------------------------------------------------------ *
+ *  Keyframes
+ * ------------------------------------------------------------------ */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes marquee {
+  0% { transform: translateX(0); }
+  100% { transform: translateX(-50%); }
+}
+
+@keyframes spin-slow {
+  to { transform: rotate(1turn); }
+}
+
+@keyframes text-pan {
+  0% { background-position: 0% 50%; }
+  100% { background-position: 200% 50%; }
+}
+
+@keyframes aurora-float {
+  0%, 100% { transform: translate(0, 0) scale(1); }
+  33% { transform: translate(-30px, 20px) scale(1.08); }
+  66% { transform: translate(24px, -18px) scale(0.94); }
+}
+
+@keyframes pulse-ring {
+  0% { transform: scale(0.9); opacity: 0.7; }
+  100% { transform: scale(1.7); opacity: 0; }
+}
+
+@keyframes site-breathe {
+  0%, 100% { opacity: 0.85; transform: translateX(-50%) scale(1); }
+  50% { opacity: 1; transform: translateX(-50%) scale(1.06); }
+}
+
+@keyframes site-breathe-2 {
+  0%, 100% { opacity: 0.6; transform: scale(1); }
+  50% { opacity: 0.9; transform: scale(1.08); }
+}
+
+.site-glow { animation: site-breathe 9s ease-in-out infinite; }
+.site-glow-2 { animation: site-breathe-2 11s ease-in-out infinite; }
+
+@keyframes blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0; }
+}
+.animate-blink { animation: blink 1.05s step-end infinite; }
+
+@keyframes shimmer-line {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+.animate-float { animation: float 6s ease-in-out infinite; }
+.animate-marquee { animation: marquee 32s linear infinite; }
+.animate-pulse-ring { animation: pulse-ring 2.2s ease-out infinite; }
+
+/* Skeleton shimmer */
+.shimmer {
+  background: linear-gradient(
+    90deg,
+    rgba(255, 255, 255, 0.04) 25%,
+    rgba(255, 255, 255, 0.10) 50%,
+    rgba(255, 255, 255, 0.04) 75%
+  );
+  background-size: 200% 100%;
+  animation: shimmer-line 1.6s ease-in-out infinite;
+}
+
+/* ------------------------------------------------------------------ *
+ *  Reduced motion — respect user preference site-wide
+ * ------------------------------------------------------------------ */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.001ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.001ms !important;
+    scroll-behavior: auto !important;
+  }
 }

@@ -1,0 +1,5 @@
+Drop your resume here as `resume.pdf` (public/resume.pdf).
+
+The whole site points at it via `site.resumeUrl` in `src/data/site.ts`.
+If you host the resume elsewhere (Google Drive, etc.), just set
+`resumeUrl` to that external URL instead and you can delete this file.

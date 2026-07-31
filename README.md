@@ -1,36 +1,63 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Devang Mittal — Portfolio
 
-## Getting Started
+A premium, production-ready personal portfolio built with **Next.js 16 (App Router)**,
+**React 19**, **TypeScript**, **Tailwind CSS v4**, **Three.js**, and **Framer Motion**.
 
-First, run the development server:
+Dark, minimal, fast, and fully responsive — designed in the spirit of Vercel / Linear /
+Anthropic rather than a template.
+
+## Getting started
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+npm install
+npm run dev      # http://localhost:3000
+npm run build    # production build
+npm run start    # serve the production build
+npm run lint     # eslint
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+## ✏️ Where to edit content (no UI changes needed)
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+All content lives in `src/data/` — components read from these files.
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+| What | File |
+| --- | --- |
+| Name, tagline, socials, email, resume URL, GitHub username | `src/data/site.ts` |
+| Projects (case studies, stack, links) | `src/data/projects.ts` |
+| Skills (grouped) + tech marquee | `src/data/skills.ts` |
+| Experience | `src/data/experience.ts` |
+| Education, achievements, timeline | `src/data/education.ts` |
 
-## Learn More
+### 🔗 Placeholders to replace (search for `// TODO`)
 
-To learn more about Next.js, take a look at the following resources:
+In `src/data/site.ts`:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+- `email` — confirm your public contact email
+- `github` + `githubUser` — your profile URL **and** username (username powers the live GitHub stats)
+- `linkedin` — your LinkedIn URL
+- `resumeUrl` — drop `resume.pdf` into `/public` (see `public/resume-placeholder.txt`) or point to an external URL
+- `url` — your production domain (used for SEO / OG / sitemap)
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+Per-project GitHub/demo links live in `src/data/projects.ts` (`links.github` / `links.demo`).
+Buttons hide automatically when a link is empty.
 
-## Deploy on Vercel
+## Features
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- Three.js particle-field hero (auto-disabled for reduced-motion users)
+- Lenis smooth scrolling, magnetic buttons, 3D tilt cards, custom cursor
+- Scroll progress bar, back-to-top, entrance loader, animated nav with active-section tracking
+- Projects: filter + search + case-study modal
+- Live GitHub stats via the public GitHub API (repos, stars, followers, top languages, contribution graph)
+- Contact form (opens the visitor's mail client — no backend required)
+- SEO: metadata, Open Graph, Twitter cards, JSON-LD, dynamic OG image, `sitemap.xml`, `robots.txt`, web manifest
+- Fully responsive, keyboard-accessible, `prefers-reduced-motion` aware
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+## Wiring the contact form to a backend (optional)
+
+`src/components/sections/Contact.tsx` currently composes a `mailto:` link. To send without
+opening a mail client, replace `handleSubmit` with a POST to Formspree, Resend, or a Next.js
+route handler.
+
+## Deploy
+
+Optimized for **Vercel** — push to a Git repo and import. All routes are statically prerendered.
